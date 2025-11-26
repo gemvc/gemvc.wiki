@@ -11,7 +11,7 @@
 
 ## 🎯 What is GEMVC?
 
-GEMVC is a **multi-platform PHP REST API framework** that works identically on:
+GEMVC is a **multi-platform PHP framework to create REST API** that works on:
 - ✅ **OpenSwoole** (async, WebSocket, hot reload)
 - ✅ **Apache** (traditional PHP-FPM)
 - ✅ **Nginx** (high performance, reverse proxy)
@@ -26,7 +26,7 @@ GEMVC is a **multi-platform PHP REST API framework** that works identically on:
 
 ---
 
-## 🏗️ Architecture Overview
+## 🏗️ 4-Layer Architecture
 
 GEMVC uses a **4-layer architecture** pattern:
 
@@ -39,21 +39,6 @@ Model Layer (app/model/)      → Data logic, validations
     ↓
 Table Layer (app/table/)      → Database access, queries
 ```
-
-**Example Flow**:
-```
-POST /api/User/create
-    ↓
-app/api/User.php::create()        → Validates schema
-    ↓
-app/controller/UserController.php  → Handles business logic
-    ↓
-app/model/UserModel.php           → Data validations, transformations
-    ↓
-app/table/UserTable.php           → Database operations
-```
-
----
 
 ## 📐 4-Layer Architecture
 
