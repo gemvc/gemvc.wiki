@@ -902,14 +902,5 @@ GEMVC includes:
 - [📦 Installation Guide](INSTALLATION.md) ⭐ **Start Here!**
 - [What is GEMVC?](GEMVC.md)
 - [Architecture](ARCHITECTURE.md)
----
-## 📄 License
-
-MIT License bei Ali Khorsandfard gemvc.de(https://www.gemvc.de)
-
-
----
-
-**Built with ❤️ for developers who want simplicity, security, and performance.**
 
 
