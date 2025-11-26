@@ -26,9 +26,9 @@ GEMVC is a **multi-platform PHP framework to create REST API** that works on:
 
 ---
 
-## 🏗️ 4-Layer Architecture
+## 🏗️ Architecture
 
-GEMVC uses a **4-layer architecture** pattern:
+GEMVC uses a **4-layer architecture** pattern but as recommendation , it never force you :
 
 ```
 API Layer (app/api/)          → URL endpoints, schema validation
@@ -40,7 +40,7 @@ Model Layer (app/model/)      → Data logic, validations
 Table Layer (app/table/)      → Database access, queries
 ```
 
-## 📐 4-Layer Architecture
+## 📐 4-Layer Responsibilities
 
 ### 1. **API Layer** (`app/api/`)
 **Purpose**: URL endpoints, request validation, authentication
@@ -53,38 +53,6 @@ Table Layer (app/table/)      → Database access, queries
 - Delegate to Controller layer
 
 **Example** (`app/api/User.php`):
-```php
-<?php
-namespace App\Api;
-
-use App\Controller\UserController;
-use Gemvc\Core\ApiService;
-use Gemvc\Http\Request;
-use Gemvc\Http\JsonResponse;
-
-class User extends ApiService
-{
-    public function __construct(Request $request)
-    {
-        parent::__construct($request);
-    }
-
-    public function create(): JsonResponse
-    {
-        // Validate request schema
-        if(!$this->request->definePostSchema([
-            'name' => 'string',
-            'email' => 'email',
-            'password' => 'string'
-        ])) {
-            return $this->request->returnResponse();
-        }
-        
-        // Delegate to controller
-        return (new UserController($this->request))->create();
-    }
-}
-```
 
 **Key Points**:
 - ✅ Extends `ApiService` (or `SwooleApiService` for OpenSwoole)
@@ -105,43 +73,7 @@ class User extends ApiService
 - Handle request/response flow
 
 **Example** (`app/controller/UserController.php`):
-```php
-<?php
-namespace App\Controller;
 
-use App\Model\UserModel;
-use Gemvc\Core\Controller;
-use Gemvc\Http\Request;
-use Gemvc\Http\JsonResponse;
-
-class UserController extends Controller
-{
-    public function __construct(Request $request)
-    {
-        parent::__construct($request);
-    }
-
-    public function create(): JsonResponse
-    {
-        // Map POST data to Model with custom handlers
-        $model = $this->request->mapPostToObject(
-            new UserModel(),
-            [
-                'email' => 'email',
-                'name' => 'name',
-                'description' => 'description',
-                'password' => 'setPassword()'  // Calls setPassword() method
-            ]
-        );
-        
-        if(!$model instanceof UserModel) {
-            return $this->request->returnResponse();
-        }
-        
-        return $model->createModel();
-    }
-}
-```
 
 **Key Points**:
 - ✅ Extends `Controller`
@@ -162,44 +94,6 @@ class UserController extends Controller
 - Error handling
 
 **Example** (`app/model/UserModel.php`):
-```php
-<?php
-namespace App\Model;
-
-use App\Table\UserTable;
-use Gemvc\Helper\CryptHelper;
-use Gemvc\Http\JsonResponse;
-use Gemvc\Http\Response;
-
-class UserModel extends UserTable
-{
-    public function createModel(): JsonResponse
-    {
-        // Business validation: Check duplicate email
-        $this->email = strtolower($this->email);
-        $found = $this->selectByEmail($this->email);
-        if ($found) {
-            return Response::unprocessableEntity("User already exists");
-        }
-        
-        // Data transformation: Hash password
-        $this->setPassword($this->password);
-        
-        // Perform database operation
-        $success = $this->insertSingleQuery();
-        if ($this->getError()) {
-            return Response::internalError($this->getError());
-        }
-        
-        return Response::created($this, 1, "User created successfully");
-    }
-    
-    public function setPassword(string $plainPassword): void
-    {
-        $this->password = CryptHelper::hashPassword($plainPassword);
-    }
-}
-```
 
 **Key Points**:
 - ✅ Extends corresponding `Table` class (e.g., `UserModel extends UserTable`)
@@ -220,63 +114,6 @@ class UserModel extends UserTable
 - Provide query methods
 
 **Example** (`app/table/UserTable.php`):
-```php
-<?php
-namespace App\Table;
-
-use Gemvc\Database\Table;
-use Gemvc\Database\Schema;
-
-class UserTable extends Table
-{
-    // Properties match database columns
-    public int $id;
-    public string $name;
-    public string $email;
-    public ?string $description;
-    protected string $password;  // Protected = not exposed in selects
-    
-    protected array $_type_map = [
-        'id' => 'int',
-        'name' => 'string',
-        'email' => 'string',
-        'description' => 'string',
-        'password' => 'string',
-    ];
-    
-    public function __construct()
-    {
-        parent::__construct();
-    }
-    
-    public function getTable(): string
-    {
-        return 'users';  // Database table name
-    }
-    
-    public function defineSchema(): array
-    {
-        return [
-            Schema::index('email'),
-            Schema::unique('email'),
-            Schema::index('description')
-        ];
-    }
-    
-    // Custom query methods
-    public function selectById(int $id): null|static
-    {
-        $result = $this->select()->where('id', $id)->limit(1)->run();
-        return $result[0] ?? null;
-    }
-    
-    public function selectByEmail(string $email): null|static
-    {
-        $arr = $this->select()->where('email', $email)->limit(1)->run();
-        return $arr[0] ?? null;
-    }
-}
-```
 
 **Key Points**:
 - ✅ Extends `Table` class
