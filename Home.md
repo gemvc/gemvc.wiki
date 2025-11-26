@@ -54,11 +54,17 @@ Table Layer (app/table/)      → Database access, queries
 - Delegate to Controller layer
 
 **Example openSwoole** (`app/api/User.php`) is endpoint domain.com/user/:
+
 **Example apache/nginx** (`app/api/User.php`) is endpoint domain.com/api/user/:
+
 **Example openSwoole** (`app/api/User.php method create()`) is endpoint domain.com/user/create:
+
 **Example apache/nginx** (`app/api/User.php method create()`) is endpoint domain.com/api/user/create:
+
 **Note** in .env file you can by setting SERVICE_IN_URL_SECTION=0 and METHOD_IN_URL_SECTION=1 have same result as openSwoole:
+
 **Why?** because of support traditional shared cpanel hosting based on NginX and Apache:
+
 **Key Points**:
 - ✅ Extends `ApiService` (or `SwooleApiService` for OpenSwoole)
 - ✅ Uses `definePostSchema()` for validation
