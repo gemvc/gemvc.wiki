@@ -894,13 +894,3 @@ GEMVC includes:
 - ✅ Pre-configured `phpstan.neon` file
 
 **Use PHPStan Level 9** - Write clean, type-safe, bug-free code! 🎯
-
----
-## Links
-
-- [🤖 FOR AI ASSISTANTS - READ THIS FIRST!](GEMVC_GUID.md)
-- [📦 Installation Guide](INSTALLATION.md) ⭐ **Start Here!**
-- [What is GEMVC?](GEMVC.md)
-- [Architecture](ARCHITECTURE.md)
-
-
